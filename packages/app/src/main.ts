@@ -42,7 +42,7 @@ app.use(Toast, {
   closeOnClick: false,
 })
 
-await makeUrqlClient({ target: 'app', namespace: config.namespace, socketIoRoute: config.socketIoRoute, port: config.port }).then((client) => {
+await makeUrqlClient({ target: 'app', namespace: config.namespace, socketIoRoute: config.socketIoRoute, browserFamily: config.browser.family, port: config.port }).then((client) => {
   app.use(urql, client)
   app.use(createRouter())
   app.use(createPinia())

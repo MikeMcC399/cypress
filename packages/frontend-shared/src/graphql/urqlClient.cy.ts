@@ -83,6 +83,7 @@ describe('getGraphQLWsUrl', () => {
     target: 'app',
     namespace: '__cypress',
     socketIoRoute: '/__socket',
+    browserFamily: 'chromium',
     port: 2345,
   } as const
 
@@ -96,6 +97,13 @@ describe('getGraphQLWsUrl', () => {
     const url = getGraphQLWsUrl(appConfig, { protocol: 'https:', host: 'app.foobar.com' }, false)
 
     expect(url).to.equal('wss://app.foobar.com/__socket-graphql')
+  })
+
+  it('uses a secure tunnel for WebKit on the MITM proxy network path', () => {
+    const config = { ...appConfig, browserFamily: 'webkit' } as const
+
+    expect(getGraphQLWsUrl(config, { protocol: 'http:', host: 'localhost:2345' }, false)).to.equal('wss://localhost:2345/__socket-graphql')
+    expect(getGraphQLWsUrl(config, { protocol: 'https:', host: 'app.example.com' }, false)).to.equal('wss://app.example.com/__socket-graphql')
   })
 
   it('uses the Cypress server port on the browser (CDP) network path', () => {

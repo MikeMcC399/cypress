@@ -120,6 +120,7 @@ interface AppUrqlClientConfig {
   target: 'app'
   namespace: string
   socketIoRoute: string
+  browserFamily: Cypress.Browser['family']
   port?: number | null
 }
 
@@ -243,8 +244,9 @@ export function getGraphQLWsUrl (config: UrqlClientConfig, location: Pick<Locati
     return `ws://localhost:${config.port}${config.socketIoRoute}-graphql`
   }
 
-  // http: -> ws:  &  https: -> wss:
-  const protocol = location.protocol.replace('http', 'ws')
+  // WebKit sends ws: upgrades in absolute form directly to the proxy, bypassing
+  // the CONNECT socket allow-list. wss: tunnels through CONNECT instead.
+  const protocol = config.browserFamily === 'webkit' ? 'wss:' : location.protocol.replace('http', 'ws')
 
   return `${protocol}//${location.host}${config.socketIoRoute}-graphql`
 }

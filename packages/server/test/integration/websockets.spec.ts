@@ -386,7 +386,7 @@ describe('Web Sockets', () => {
       return server.startWebsockets(automation, cfg, {})
     })
 
-    const openGraphqlWs = (origin?: string): Promise<{ opened: boolean, statusCode?: number }> => {
+    const openGraphqlWs = (origin?: string, url = `ws://localhost:${cyPort}/__socket-graphql`): Promise<{ opened: boolean, statusCode?: number }> => {
       const agent = new HttpsProxyAgent(`http://localhost:${cyPort}`)
       const headers: Record<string, string> = {}
 
@@ -395,7 +395,7 @@ describe('Web Sockets', () => {
       }
 
       return new Promise((resolve) => {
-        const client = new ws(`ws://localhost:${cyPort}/__socket-graphql`, 'graphql-transport-ws', {
+        const client = new ws(url, 'graphql-transport-ws', {
           agent,
           headers,
         })
@@ -430,6 +430,14 @@ describe('Web Sockets', () => {
       server.remoteStates.set(`http://localhost:${otherPort}`)
 
       const result = await openGraphqlWs(`http://localhost:${otherPort}`)
+
+      expect(result.opened, `expected upgrade to succeed; got statusCode=${result.statusCode}`).toBe(true)
+    })
+
+    it('accepts a secure upgrade tunneled to the primary origin over the proxy', async () => {
+      server.remoteStates.set(`http://localhost:${otherPort}`)
+
+      const result = await openGraphqlWs(`http://localhost:${otherPort}`, `wss://localhost:${otherPort}/__socket-graphql`)
 
       expect(result.opened, `expected upgrade to succeed; got statusCode=${result.statusCode}`).toBe(true)
     })
